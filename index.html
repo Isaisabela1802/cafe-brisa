@@ -28,7 +28,7 @@ button,input{font:inherit;color:inherit}button{cursor:pointer;min-height:44px}sv
 
 <style>
 .hero{--wall:#ffd3b5;--wall2:#f6b996;--s1:#79c5e0;--s2:#fff1cf;--sun:#fff6c9;--b1:#e9b79c;--b2:#c98672;--tree:#4f8f7b;--win:#fff3d6;--beam:.55;--lamp:0;--hi:#12303a;--t1:#a65a3a;--t2:#7e3f28;--sy:0px;
-position:relative;background:var(--wall);color:var(--hi);min-height:max(54vw,min(860px,96vh));display:flex;flex-direction:column;overflow:hidden;transition:background 1s,color 1s}
+position:relative;background:var(--wall);color:var(--hi);min-height:max(54vw,min(860px,96vh,66vw));display:flex;flex-direction:column;overflow:hidden;transition:background 1s,color 1s}
 .hero.tarde{--wall:#f6a27b;--wall2:#dd7c5b;--s1:#f0704d;--s2:#ffdc8c;--sun:#fff0b0;--b1:#c8604a;--b2:#8d3a3a;--tree:#5d3b3f;--win:#ffe3a0;--beam:.38;--hi:#3a1414;--t1:#8a4029;--t2:#64291b;--sy:150px}
 .hero.noite{--wall:#1b4353;--wall2:#122f3d;--s1:#081a30;--s2:#2c5b78;--sun:#f4f1dc;--b1:#1a3c55;--b2:#0e273c;--tree:#0a1f2b;--win:#ffcf62;--beam:0;--lamp:1;--hi:#fff;--t1:#64382a;--t2:#43231b;--sy:-30px}
 .scene{position:absolute;inset:64px 0 0;width:100%;height:calc(100% - 64px)}
@@ -40,7 +40,7 @@ position:relative;background:var(--wall);color:var(--hi);min-height:max(54vw,min
 .luz{display:flex;gap:4px;margin-top:34px;padding:4px;border-radius:99px;background:#ffffff47}.luz button{border:0;background:none;border-radius:99px;padding:6px 18px;font-weight:500}.luz [aria-pressed=true]{background:#fff;color:#12303a}
 .cur{transform-origin:760px 60px;animation:sway 6s ease-in-out infinite alternate}.leaf{transform-origin:1290px 650px;animation:leaf 5s ease-in-out infinite alternate}.st{animation:st 5s ease-in-out infinite alternate}
 @keyframes sway{from{transform:skewX(-3deg)}to{transform:skewX(6deg)}}@keyframes leaf{from{transform:rotate(1.5deg)}to{transform:rotate(-3deg)}}@keyframes st{from{transform:translateX(8px)}to{transform:translateX(-14px)}}
-@media(max-width:760px){.hero{min-height:0}.say{width:100%;padding:16px 16px 0}.scene{position:relative;inset:auto;height:430px;margin-top:-10px}}
+@media(max-width:1000px){.hero{min-height:0}.say{width:100%;padding:16px max(5vw,16px) 0}.scene{position:relative;inset:auto;height:max(430px,57vw);margin-top:-10px}}
 </style>
 <div class="hero" id="hero">
 <header class="top"><b class="ser">brisa</b><nav aria-label="Principal"><a href="#cardapio">Cardápio</a><a href="#graos">Grãos</a><a href="#reserva">Reservar</a><a href="#visite">Visite</a></nav></header>
