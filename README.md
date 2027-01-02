@@ -40,6 +40,9 @@ Fotos do Wikimedia Commons, recortadas. Cada uma segue a licença do seu autor:
 - [Mesa da janela](https://commons.wikimedia.org/wiki/File:Cozy_coffee_shop_corner_%28Unsplash%29.jpg), de Ilham Hanifa, CC0
 - [Balcão](https://commons.wikimedia.org/wiki/File:Cafe_bar_counter_%28Unsplash%29.jpg), de Serge Esteve, CC0
 - [Grãos](https://commons.wikimedia.org/wiki/File:Coffee_beans_%28Unsplash%29.jpg), de Mark Daynes, CC0
+- [Caparaó](https://commons.wikimedia.org/wiki/File:Alto_do_Capara%C3%B3_-_Pico_da_Bandeira_021.jpg), de Rubens de Camargo Vianna Filho, CC BY-SA 4.0
+- [Mantiqueira](https://commons.wikimedia.org/wiki/File:Montanhas_da_Serra_da_mantiqueira.jpg), de Silvio serrano, CC BY-SA 4.0
+- [Chapada Diamantina](https://commons.wikimedia.org/wiki/File:Morr%C3%A3o,_no_Parque_Nacional_da_Chapada_Diamantina_-_Bahia_crop_2.jpg), de Jeilsonandrade e Julian Herzog, CC BY-SA 3.0
 
 ---
 
