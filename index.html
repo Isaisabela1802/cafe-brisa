@@ -117,6 +117,7 @@ position:relative;background:var(--wall);color:var(--hi);min-height:max(54vw,min
 .days{display:flex;gap:8px;overflow-x:auto;padding:4px 4px 12px;margin:-4px}.days button{flex:none;width:66px;padding:10px 0;border:0;border-radius:16px;background:var(--sky);line-height:1.2}.days b{display:block;font-size:24px;font-weight:500}.days small{font-size:14px}
 .slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(70px,1fr));gap:8px}.slots button{border:0;border-radius:99px;background:var(--sky)}
 #reserva .f [aria-pressed=true]{background:var(--ink);color:#fff}#reserva .f button:disabled{background:#eef3f4;color:#6b7d83;cursor:default}
+#slots button:disabled{text-decoration:line-through}#sn{margin:10px 0 0;font-size:15px;color:var(--soft)}#sn:empty{display:none}
 .step{display:flex;align-items:center;gap:16px}.step button{width:46px;border:0;border-radius:50%;background:var(--sky);font-size:22px;padding:0}.step output{font-size:22px;min-width:5.5em;text-align:center}
 #nome{width:100%;height:52px;border:2px solid #b9cdd3;border-radius:14px;padding:0 16px;background:#fff}
 .room{position:relative;aspect-ratio:16/11;border-radius:22px;overflow:hidden;background:#e9b48f}.room>svg{position:absolute;inset:0;width:100%;height:100%}
@@ -137,7 +138,7 @@ position:relative;background:var(--wall);color:var(--hi);min-height:max(54vw,min
 <section class="canto" aria-label="Dois cantos da cafeteria"><figure><img src="fotos/janela.jpg" alt="Balcão de madeira ao longo da janela, com flores e cadeiras ao sol" loading="lazy"><figcaption><b class="ser">A mesa da janela</b><span>Sol de manhã, brisa à tarde. É a primeira a ser reservada.</span></figcaption></figure><figure><img src="fotos/balcao.jpg" alt="Balcão da cafeteria à noite, com uma luminária acesa e gente conversando" loading="lazy"><figcaption><b class="ser">O balcão</b><span>Para quem veio sozinho e vai sair conversando.</span></figcaption></figure></section>
 <section class="band" id="reserva"><form class="in" id="form" novalidate><h2>Escolha até a cadeira</h2>
 <div><div class="f"><span class="lab">Dia</span><div class="days" id="days" role="group" aria-label="Dia"></div></div>
-<div class="f"><span class="lab">Horário</span><div class="slots" id="slots" role="group" aria-label="Horário"></div></div>
+<div class="f"><span class="lab">Horário</span><div class="slots" id="slots" role="group" aria-label="Horário"></div><p id="sn" role="status"></p></div>
 <div class="f"><span class="lab">Lugares</span><div class="step"><button type="button" id="menos" aria-label="Menos um lugar">−</button><output id="qtd"></output><button type="button" id="mais" aria-label="Mais um lugar">+</button></div></div>
 <label class="lab" for="nome">Seu nome</label><input id="nome" autocomplete="given-name" maxlength="60"></div>
 <div><span class="lab" id="maplab">Mesa</span><div class="room"><svg viewBox="0 0 160 110" preserveAspectRatio="none" aria-hidden="true"><path d="M0 0H160V110H0Z" fill="#eebd99"/><path d="M0 22H160M0 44H160M0 66H160M0 88H160" stroke="#d99f79" stroke-width=".5"/><path d="M8 0H42L62 46H28ZM54 0H88L108 46H74ZM100 0H134L154 46H120Z" fill="#fff" opacity=".3"/><path d="M0 0H160V3.5H0Z" fill="#7e3f28"/><path d="M8 0H42V3.5H8ZM54 0H88V3.5H54ZM100 0H134V3.5H100Z" fill="#9bd5ea"/><path d="M137 62H160V110H137Z" fill="#0f4454"/><path d="M137 62H140V110H137Z" fill="#2f8196"/></svg><span style="left:5.5%;top:5%">Janelas</span><span style="right:2.5%;bottom:20%;color:#fff">Balcão</span><div id="tabs" role="group" aria-labelledby="maplab"></div></div>
@@ -191,7 +192,11 @@ const hr=now.getHours();
 let S={f:'',day:'',time:'',n:2,name:'',pick:{},done:false,tab:0,luz:hr>=5&&hr<12?'':hr>=12&&hr<18?'tarde':'noite'};
 const cur=()=>days.find(d=>key(d)==S.day);
 /* ocupação simulada, fixa para cada dia, horário e mesa */
-const free=i=>T[i][0]>=S.n&&(cur().getDate()*7+parseInt(S.time)*5+i*4)%3!=0;
+const free=(i,h=S.time)=>T[i][0]>=S.n&&(cur().getDate()*7+parseInt(h)*5+i*4)%3!=0;
+/* horário com ao menos uma mesa livre para o grupo */
+const has=h=>T.some((_,i)=>free(i,h));
+/* se o horário escolhido não serve para o grupo, passa para o mais próximo que serve e avisa */
+const fit=()=>{note='';if(has(S.time))return;const o=slots(cur()).filter(s=>s[1]&&has(s[0])).map(s=>s[0]).sort((a,b)=>Math.abs(parseInt(a)-parseInt(S.time))-Math.abs(parseInt(b)-parseInt(S.time)))[0];if(o){note=`Às ${S.time} não há mesa para ${S.n>1?S.n+' pessoas':'1 pessoa'}. Passamos para ${o}.`;S.time=o}};let note='';
 const luz=()=>{$('hero').className='hero '+S.luz;for(const b of $('luz').children)b.setAttribute('aria-pressed',b.dataset.luz==S.luz)};
 const draw=()=>{
  $('filters').innerHTML=F.map(f=>`<button type="button" data-f="${f[0]}" aria-pressed="${S.f==f[0]}">${f[1]}</button>`).join('');
@@ -199,7 +204,8 @@ const draw=()=>{
  book()};
 const book=()=>{const d=cur(),sc=$('days').scrollLeft;
  $('days').innerHTML=days.map(x=>`<button type="button" data-d="${key(x)}" aria-pressed="${S.day==key(x)}" aria-label="${x.toLocaleDateString('pt-BR',{weekday:'long',day:'numeric',month:'long'})}" ${open(x)?'':'disabled'}><small>${DN[x.getDay()].slice(0,3)}</small><b>${x.getDate()}</b></button>`).join('');$('days').scrollLeft=sc;
- $('slots').innerHTML=slots(d).filter(s=>s[1]).map(s=>`<button type="button" data-t="${s[0]}" aria-pressed="${S.time==s[0]}">${s[0]}</button>`).join('');
+ $('slots').innerHTML=slots(d).filter(s=>s[1]).map(s=>`<button type="button" data-t="${s[0]}" aria-pressed="${S.time==s[0]}" ${has(s[0])?'':`disabled aria-label="${s[0]}, sem mesa para o grupo"`}>${s[0]}</button>`).join('');
+ $('sn').textContent=note||(slots(d).some(s=>s[1]&&!has(s[0]))?`Os horários riscados não têm mesa para ${S.n>1?S.n+' pessoas':'1 pessoa'}.`:'');
  $('qtd').textContent=S.n+(S.n>1?' pessoas':' pessoa');$('menos').disabled=S.n<2;$('mais').disabled=S.n>7;
  if(S.tab&&!free(S.tab-1))S.tab=0;
  $('tabs').innerHTML=T.map((t,i)=>{const k=t[0]/2,ok=free(i);return`<button type="button" class="tab ${t[5]?'r':''}" style="left:${t[1]}%;top:${t[2]}%;width:${t[3]}%;height:${t[4]}%" data-m="${i+1}" aria-pressed="${S.tab==i+1}" aria-label="Mesa ${i+1} ${t[6]}, ${t[0]} lugares${ok?'':', indisponível'}" ${ok?'':'disabled'}>${[...Array(k)].map((_,j)=>`<i class="a" style="left:${(j+.5)/k*100}%"></i><i class="b" style="left:${(j+.5)/k*100}%"></i>`).join('')}${i+1}</button>`}).join('');
@@ -209,13 +215,13 @@ const card=(err='')=>{const d=cur(),its=ALL.filter(i=>S.pick[i[0]]),tot=its.redu
  $('card').innerHTML=`<p class="big ser" id="big"></p>${its.length?`<ul>${its.map(i=>`<li><span>${S.pick[i[0]]} × ${i[0]}</span><span>${brl(i[2]*S.pick[i[0]])}</span></li>`).join('')}<li><b>Total no local</b><b>${brl(tot)}</b></li></ul>${S.done?'':'<button type="button" id="limpar">Limpar pedido</button>'}`:''}<p id="err" role="alert"></p>${S.done?'<button type="button" class="main" id="nova">Fazer outra reserva</button>':'<button class="main">Reservar mesa</button>'}<small>Demonstração: nenhuma reserva é enviada.</small>`;
  $('big').textContent=S.done?`Tudo certo, ${S.name}. ${m}, ${when}, às ${S.time}, para ${p}.`:m?`${m}, para ${p}, ${when}, às ${S.time}`:T.some((_,i)=>free(i))?'Toque numa mesa livre no mapa':`Nenhuma mesa para ${p} às ${S.time}. Tente outro horário.`;
  $('err').textContent=err;$('go').hidden=!n||S.done;$('go').textContent=`Ver pedido: ${n} ${n>1?'itens':'item'}, ${brl(tot)}`};
-const first=()=>{S.time=slots(cur()).find(s=>s[1])[0]};
+const first=()=>{const o=slots(cur()).filter(s=>s[1]);S.time=(o.find(s=>has(s[0]))||o[0])[0]};
 document.addEventListener('click',e=>{const b=e.target.closest('button');if(!b||b.disabled)return;const a=b.dataset;
  if('luz'in a){S.luz=a.luz;return luz()}
  if('f'in a)S.f=a.f;else{
  if(a.add)S.pick[a.add]=(S.pick[a.add]||0)+1;else if(a.d){S.day=a.d;if(!slots(cur()).some(s=>s[0]==S.time&&s[1]))first()}
  else if(a.t)S.time=a.t;else if(a.m)S.tab=+a.m;else if(b.id=='menos')S.n--;else if(b.id=='mais')S.n++;
- else if(b.id=='limpar')S.pick={};else if(b.id=='nova'){S.tab=0;S.pick={}}else return;S.done=false}
+ else if(b.id=='limpar')S.pick={};else if(b.id=='nova'){S.tab=0;S.pick={}}else return;S.done=false;note='';if(a.d||/^(menos|mais)$/.test(b.id))fit()}
  const q=['f','add','d','t','m'].find(k=>k in a);'f'in a||a.add||/limpar|nova/.test(b.id)?draw():book();
  if(q)document.querySelector(`[data-${q}="${a[q]}"]`)?.focus({preventScroll:true})});
 $('nome').addEventListener('input',e=>{S.name=e.target.value.trim();if(S.done){S.done=false;card()}});
