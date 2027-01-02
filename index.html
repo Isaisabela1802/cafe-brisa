@@ -197,7 +197,9 @@ const now=new Date(), days=[...Array(14)].map((_,i)=>new Date(now.getFullYear(),
 const key=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
 const slots=d=>{const h=H(d.getDay()),r=[];if(h)for(let t=h[0];t<h[1]-1;t++){const a=new Date(d);a.setHours(t);r.push([t+'h',a>new Date()])}return r};
 const open=d=>slots(d).some(s=>s[1]);
-let S={f:'',day:'',time:'',n:2,name:'',pick:{},done:false,tab:0,luz:''};
+/* a cena abre na luz do relógio de quem visita: manhã das 5h às 12h, tarde até as 18h, noite depois */
+const hr=now.getHours();
+let S={f:'',day:'',time:'',n:2,name:'',pick:{},done:false,tab:0,luz:hr>=5&&hr<12?'':hr>=12&&hr<18?'tarde':'noite'};
 const cur=()=>days.find(d=>key(d)==S.day);
 /* ocupação simulada, fixa para cada dia, horário e mesa */
 const free=i=>T[i][0]>=S.n&&(cur().getDate()*7+parseInt(S.time)*5+i*4)%3!=0;

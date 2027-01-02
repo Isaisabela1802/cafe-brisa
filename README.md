@@ -4,7 +4,7 @@ Site de uma cafeteria fictícia em São Paulo. Projeto conceitual de portfólio 
 
 ## O que o site faz
 
-- Abertura ilustrada que muda entre manhã, tarde e noite
+- Abertura ilustrada que muda entre manhã, tarde e noite e já abre no horário de quem visita
 - Cardápio com filtros: vegano, sem lactose e sem cafeína
 - Reserva de demonstração, com escolha da mesa em um mapa do salão
 - Pedido com total, somado à reserva
